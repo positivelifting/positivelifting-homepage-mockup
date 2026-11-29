@@ -7,7 +7,9 @@
   <meta name="description" content="Positive Lifting (Longhorn Corp) provides 24/7 mobile crane and knuckleboom services across New York City and New Jersey. Licensed and insured. Request a lift quote." />
   <link rel="icon" href="../assets/web/favicon.png" type="image/png" />
   <link rel="apple-touch-icon" href="../assets/web/favicon.png" />
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="preload" as="image" href="assets/hero/livingston.jpg" media="(min-width: 721px)" />
+  <link rel="preload" as="image" href="assets/hero/livingston-sm.jpg" media="(max-width: 720px)" />
+  <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body>
   <div class="preview-banner">Mockup <strong>v2</strong> — not the live site. Form doesn’t send. <a href="../">See v1</a></div>
@@ -40,12 +42,53 @@
   </header>
 
   <main id="top">
-    <section class="hero">
-      <div class="hero-bg">
-        <picture>
-          <source media="(max-width: 720px)" srcset="assets/hero-skyline-sm.jpg" />
-          <img src="assets/hero-skyline.jpg" alt="Yellow mobile crane boom rising between Brooklyn high-rises at 291 Livingston Street" width="2400" height="1350" />
-        </picture>
+    <section class="hero" id="hero" aria-roledescription="carousel" aria-label="Job photos">
+      <div class="hero-bg" id="heroBg">
+        <div class="hero-slide is-active" data-pos="58% 42%">
+          <picture>
+            <source media="(max-width: 720px)" srcset="assets/hero/livingston-sm.jpg" />
+            <img src="assets/hero/livingston.jpg" alt="Yellow mobile crane boom rising between Brooklyn high-rises at 291 Livingston Street" width="2200" height="1237" fetchpriority="high" />
+          </picture>
+        </div>
+        <div class="hero-slide" data-pos="50% 40%">
+          <picture>
+            <source media="(max-width: 720px)" data-srcset="assets/hero/audi-sm.jpg" />
+            <img data-src="assets/hero/audi.jpg" alt="Aerial night view of a mobile crane reaching a Brooklyn rooftop for an Audi vehicle reveal" width="2200" height="1237" />
+          </picture>
+        </div>
+        <div class="hero-slide" data-pos="50% 45%">
+          <picture>
+            <source media="(max-width: 720px)" data-srcset="assets/hero/chimney-sm.jpg" />
+            <img data-src="assets/hero/chimney.jpg" alt="Two crane booms lifting a rusted industrial chimney at Bush Terminal in Brooklyn, with the Manhattan skyline behind" width="2200" height="1237" />
+          </picture>
+        </div>
+        <div class="hero-slide" data-pos="70% 75%">
+          <picture>
+            <source media="(max-width: 720px)" data-srcset="assets/hero/fassi-sm.jpg" />
+            <img data-src="assets/hero/fassi.jpg" alt="Fassi knuckleboom on a red truck working a Midtown street at night" width="1920" height="2560" />
+          </picture>
+        </div>
+        <div class="hero-slide" data-pos="50% 40%">
+          <picture>
+            <source media="(max-width: 720px)" data-srcset="assets/hero/audi-street-sm.jpg" />
+            <img data-src="assets/hero/audi-street.jpg" alt="Blue mobile crane set up in a New York street at night for a rooftop lift" width="2200" height="1237" />
+          </picture>
+        </div>
+        <div class="hero-slide" data-pos="45% 65%">
+          <picture>
+            <source media="(max-width: 720px)" data-srcset="assets/hero/statue-sm.jpg" />
+            <img data-src="assets/hero/statue.jpg" alt="Blue mobile crane lifting a chrome sculpture beside a lit high-rise at night" width="1200" height="1600" />
+          </picture>
+        </div>
+        <div class="hero-overlay" aria-hidden="true"></div>
+      </div>
+      <div class="hero-dots" role="tablist" aria-label="Choose a photo">
+        <button type="button" class="is-active" role="tab" aria-label="Photo 1 of 6: 291 Livingston Street" aria-current="true"></button>
+        <button type="button" role="tab" aria-label="Photo 2 of 6: Audi rooftop lift"></button>
+        <button type="button" role="tab" aria-label="Photo 3 of 6: Bush Terminal chimney removal"></button>
+        <button type="button" role="tab" aria-label="Photo 4 of 6: Midtown knuckleboom"></button>
+        <button type="button" role="tab" aria-label="Photo 5 of 6: Night street crane setup"></button>
+        <button type="button" role="tab" aria-label="Photo 6 of 6: Sculpture lift"></button>
       </div>
       <div class="hero-inner">
         <p class="eyebrow">NYC &amp; New Jersey · Available 24/7</p>
@@ -210,48 +253,48 @@
           <h2>Jobs that had to be exact.</h2>
         </div>
         <div class="project-grid">
-          <article class="project-card featured reveal">
+          <a class="project-card featured reveal" href="projects/bush-terminal-chimney/">
             <img src="assets/project-chimney.jpg" alt="Two crane booms lifting a rusted industrial chimney above a Brooklyn waterfront building, with the Manhattan skyline behind" />
             <div class="cap">
               <p class="tag">Industrial · Brooklyn</p>
               <h3>Bush Terminal chimney removal</h3>
             </div>
-          </article>
-          <article class="project-card tall reveal">
-            <img src="assets/project-statue.jpg" alt="Blue mobile crane lifting a sculpture beside a lit Midtown high-rise at night" />
+          </a>
+          <a class="project-card tall reveal" href="projects/statue-lifting/">
+            <img src="assets/project-statue.jpg" alt="Blue mobile crane lifting a chrome sculpture beside a lit New York high-rise at night" />
             <div class="cap">
-              <p class="tag">Sculpture · Midtown</p>
-              <h3>Night statue lift</h3>
+              <p class="tag">Sculpture · New York City</p>
+              <h3>Night sculpture installation</h3>
             </div>
-          </article>
-          <article class="project-card wide reveal">
-            <img src="assets/project-audi-aerial.jpg" alt="Aerial night view of a crane boom reaching a Manhattan rooftop for an Audi vehicle reveal" />
+          </a>
+          <a class="project-card wide reveal" href="projects/audi-rooftop/">
+            <img src="assets/project-audi-aerial.jpg" alt="Aerial night view of a crane boom reaching a Brooklyn rooftop for an Audi vehicle reveal" />
             <div class="cap">
-              <p class="tag">Rooftop · NYC</p>
+              <p class="tag">Rooftop · Brooklyn</p>
               <h3>Audi rooftop vehicle reveal</h3>
             </div>
-          </article>
-          <article class="project-card reveal fassi-shot">
-            <img src="assets/project-fassi-midtown.jpg" alt="Fassi knuckleboom on a red truck working a rainy Midtown street at night" />
+          </a>
+          <a class="project-card reveal" href="projects/291-livingston/">
+            <img src="assets/projects/livingston/01.jpg" alt="Yellow mobile crane boom rising between Downtown Brooklyn high-rises at 291 Livingston Street" />
             <div class="cap">
-              <p class="tag">Knuckleboom · Midtown</p>
-              <h3>Overnight street work</h3>
+              <p class="tag">High-rise · Downtown Brooklyn</p>
+              <h3>291 Livingston Street</h3>
             </div>
-          </article>
-          <article class="project-card reveal">
-            <img src="assets/project-hvac.jpg" alt="Longhorn mobile crane reaching up a Midtown building for an HVAC project" />
+          </a>
+          <a class="project-card reveal" href="projects/hilton-midtown/">
+            <img src="assets/projects/hilton/01.jpg" alt="Yellow mobile crane set up on a Midtown Manhattan street at the Hilton hotel project" />
             <div class="cap">
-              <p class="tag">HVAC · NYC</p>
-              <h3>Rooftop HVAC crane work</h3>
+              <p class="tag">Hotel · Midtown</p>
+              <h3>Hilton Hotel, 36 West 38th Street</h3>
             </div>
-          </article>
-          <article class="project-card reveal facade-shot">
-            <img src="assets/project-facade.jpg" alt="Yellow crane boom beside a curved glass building during a façade installation" />
+          </a>
+          <a class="project-card reveal" href="projects/aston-martin-showroom/">
+            <img src="assets/projects/aston-martin/01.jpg" alt="Yellow crane boom beside the glass Aston Martin showroom on Park Avenue" />
             <div class="cap">
-              <p class="tag">Façade · NYC</p>
-              <h3>Façade installation</h3>
+              <p class="tag">Façade · Park Avenue</p>
+              <h3>Aston Martin showroom</h3>
             </div>
-          </article>
+          </a>
         </div>
       </div>
     </section>
@@ -478,9 +521,7 @@
       var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (reduce) {
         document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('in'); });
-        return;
-      }
-      if ('IntersectionObserver' in window) {
+      } else if ('IntersectionObserver' in window) {
         var io = new IntersectionObserver(function (entries) {
           entries.forEach(function (e) {
             if (e.isIntersecting) {
@@ -493,6 +534,105 @@
       } else {
         document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('in'); });
       }
+
+      /* Hero carousel */
+      (function () {
+        var root = document.getElementById('hero');
+        if (!root) return;
+        var slides = Array.prototype.slice.call(root.querySelectorAll('.hero-slide'));
+        var dots = Array.prototype.slice.call(root.querySelectorAll('.hero-dots button'));
+        var n = slides.length;
+        var i = 0;
+        var timer = null;
+        var hovered = false;
+        var INTERVAL = 5500;
+        var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var shot = document.body.classList.contains('shot');
+
+        function loadSlide(idx) {
+          var slide = slides[idx];
+          if (!slide) return;
+          var img = slide.querySelector('img');
+          var source = slide.querySelector('source');
+          if (source && source.getAttribute('data-srcset') && !source.getAttribute('srcset')) {
+            source.setAttribute('srcset', source.getAttribute('data-srcset'));
+          }
+          if (img && img.getAttribute('data-src') && !img.getAttribute('src')) {
+            img.setAttribute('src', img.getAttribute('data-src'));
+          }
+          var pos = slide.getAttribute('data-pos');
+          if (pos && img) img.style.objectPosition = pos;
+        }
+
+        function go(to, user) {
+          to = (to + n) % n;
+          if (to === i && slides[i].classList.contains('is-active')) {
+            loadSlide(to);
+            loadSlide((to + 1) % n);
+            return;
+          }
+          loadSlide(to);
+          loadSlide((to + 1) % n);
+          slides[i].classList.remove('is-active');
+          dots[i].classList.remove('is-active');
+          dots[i].removeAttribute('aria-current');
+          i = to;
+          slides[i].classList.add('is-active');
+          dots[i].classList.add('is-active');
+          dots[i].setAttribute('aria-current', 'true');
+          if (user) restart();
+        }
+
+        function tick() {
+          if (hovered || document.hidden || reduceMotion || shot) return;
+          go(i + 1);
+        }
+        function restart() {
+          if (timer) clearInterval(timer);
+          timer = null;
+          if (reduceMotion || shot) return;
+          timer = setInterval(tick, INTERVAL);
+        }
+
+        slides.forEach(function (s) {
+          var pos = s.getAttribute('data-pos');
+          var img = s.querySelector('img');
+          if (pos && img) img.style.objectPosition = pos;
+        });
+        loadSlide(0);
+
+        var params = new URLSearchParams(location.search);
+        var start = parseInt(params.get('slide'), 10);
+        if (start >= 1 && start <= n) {
+          loadSlide(start - 1);
+          go(start - 1);
+        }
+
+        dots.forEach(function (d, idx) {
+          d.addEventListener('click', function () { go(idx, true); });
+        });
+
+        root.addEventListener('mouseenter', function () { hovered = true; });
+        root.addEventListener('mouseleave', function () { hovered = false; });
+        document.addEventListener('visibilitychange', function () {
+          if (!document.hidden) restart();
+        });
+
+        var startX = null;
+        root.addEventListener('touchstart', function (e) {
+          if (e.changedTouches && e.changedTouches[0]) startX = e.changedTouches[0].clientX;
+        }, { passive: true });
+        root.addEventListener('touchend', function (e) {
+          if (startX == null) return;
+          var x = e.changedTouches[0].clientX;
+          var dx = x - startX;
+          startX = null;
+          if (Math.abs(dx) < 40) return;
+          go(i + (dx < 0 ? 1 : -1), true);
+        }, { passive: true });
+
+        restart();
+      })();
     })();
   </script>
 </body>
