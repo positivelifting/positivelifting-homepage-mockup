@@ -7,7 +7,7 @@
   <meta name="description" content="Nighttime rooftop lift of an Audi SUV at 1 Hotel Brooklyn Bridge, 60 Furman Street, Brooklyn, using a mobile crane, specialized rigging, and a spreader beam." />
   <link rel="icon" href="../../../assets/web/favicon.png" type="image/png" />
   <link rel="apple-touch-icon" href="../../../assets/web/favicon.png" />
-  <link rel="stylesheet" href="../../styles.css?v=4" />
+  <link rel="stylesheet" href="../../styles.css?v=5" />
 </head>
 <body class="project-page">
   <div class="preview-banner">Mockup <strong>v2</strong> — not the live site. <a href="../../">Home</a></div>
@@ -69,6 +69,32 @@
             <a class="btn btn-ghost" href="tel:+13478447160">Call 347-844-7160</a>
           </div>
         </div>
+      </div>
+    </section>
+
+    <section class="media-block">
+      <div class="wrap">
+        <h2>Video</h2>
+        <div class="video-embed">
+          <button type="button" class="video-lite" data-yt="FLHxshpzc8s" aria-label="Play video: Our Lifting Project for Audi">
+            <img src="../../assets/projects/audi/video-poster-max.jpg" alt="Video still from the Audi rooftop vehicle lift" width="1280" height="720" />
+            <span class="play" aria-hidden="true"></span>
+          </button>
+        </div>
+        <p class="video-caption">Our Lifting Project for Audi, from the <a href="https://www.youtube.com/@POSITIVE_LIFTING" target="_blank" rel="noopener">Positive Lifting YouTube channel</a>.</p>
+
+        <figure class="job-quote">
+          <blockquote>
+            <p>“A huge thank you to the entire Positive Lifting team for helping bring this special moment to life. The precision, coordination, and expertise behind the scenes made this reveal one to remember.”</p>
+          </blockquote>
+          <figcaption>
+            <strong>Audi AG</strong>
+            <span>via <a href="https://www.linkedin.com/posts/matt-maid-a08893125_audi-audireveal-1hotelbrooklynbridge-activity-7488611502027984896-84Qq" target="_blank" rel="noopener">LinkedIn</a>, July 2026</span>
+          </figcaption>
+          <a class="quote-shot" href="https://www.linkedin.com/posts/matt-maid-a08893125_audi-audireveal-1hotelbrooklynbridge-activity-7488611502027984896-84Qq" target="_blank" rel="noopener">
+            <img src="../../assets/projects/audi/linkedin-thanks.jpg" width="1320" height="534" alt="Screenshot of Audi AG’s LinkedIn comment thanking the Positive Lifting team for the rooftop vehicle reveal" />
+          </a>
+        </figure>
       </div>
     </section>
 
@@ -134,6 +160,20 @@
       panel.querySelectorAll('a').forEach(function (a) {
         a.addEventListener('click', function () {
           document.body.classList.remove('nav-open');
+        });
+      });
+
+      document.querySelectorAll('.video-lite').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var id = btn.getAttribute('data-yt');
+          if (!id) return;
+          var iframe = document.createElement('iframe');
+          iframe.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0';
+          iframe.title = btn.getAttribute('aria-label') || 'Job video';
+          iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+          iframe.setAttribute('allowfullscreen', '');
+          iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+          btn.replaceWith(iframe);
         });
       });
     })();
