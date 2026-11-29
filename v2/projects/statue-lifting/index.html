@@ -7,7 +7,7 @@
   <meta name="description" content="Overnight installation of a large-scale chrome sculpture in New York City, using a high-capacity mobile crane, custom rigging, and coordination with city authorities." />
   <link rel="icon" href="../../../assets/web/favicon.png" type="image/png" />
   <link rel="apple-touch-icon" href="../../../assets/web/favicon.png" />
-  <link rel="stylesheet" href="../../styles.css?v=4" />
+  <link rel="stylesheet" href="../../styles.css?v=6" />
 </head>
 <body class="project-page">
   <div class="preview-banner">Mockup <strong>v2</strong> — not the live site. <a href="../../">Home</a></div>
@@ -18,7 +18,7 @@
         <img src="../../../assets/web/logo.png" alt="Positive Lifting — 24/7 cranes and knuckleboom service" />
       </a>
       <ul class="nav-links">
-        <li><a href="../../#work">Work</a></li>
+        <li><a href="../">Work</a></li>
         <li><a href="../../#fleet">Fleet</a></li>
         <li><a href="../../#process">How it works</a></li>
         <li><a href="../../#reviews">Reviews</a></li>
@@ -30,7 +30,7 @@
       </button>
     </div>
     <div class="mobile-panel" id="mobilePanel">
-      <a href="../../#work">Work</a>
+      <a href="../">Work</a>
       <a href="../../#fleet">Fleet</a>
       <a href="../../#process">How it works</a>
       <a href="../../#reviews">Reviews</a>
@@ -72,6 +72,19 @@
       </div>
     </section>
 
+    <section class="media-block">
+      <div class="wrap">
+        <h2>Video</h2>
+        <div class="video-embed">
+          <button type="button" class="video-lite" data-yt="UPK2wISOpq0" aria-label="Play video: Sculpture installation using a mobile crane">
+            <img src="../../assets/projects/statue/video-poster.jpg" alt="Video still: Sculpture installation using a mobile crane" width="1280" height="720" />
+            <span class="play" aria-hidden="true"></span>
+          </button>
+        </div>
+        <p class="video-caption">Sculpture installation using a mobile crane, from the <a href="https://www.youtube.com/@POSITIVE_LIFTING" target="_blank" rel="noopener">Positive Lifting YouTube channel</a>.</p>
+      </div>
+    </section>
+
     <section class="gallery-block">
       <div class="wrap">
         <h2>Photographs</h2>
@@ -86,9 +99,10 @@
       </div>
     </section>
 
-    <nav class="wrap pager" aria-label="Other projects">
-      <a href="../bush-terminal-chimney/"><span>Previous</span>Bush Terminal chimney removal</a>
-      <a href="../audi-rooftop/"><span>Next</span>Audi rooftop vehicle reveal</a>
+        <nav class="wrap pager" aria-label="Other projects">
+      <a href="../governors-ball/"><span>Previous</span>Governors Ball Music Festival</a>
+      <a href="../"><span>All</span>See all projects</a>
+      <a href="../elevator-hoist/"><span>Next</span>Construction elevator hoist</a>
     </nav>
   </main>
 
@@ -137,6 +151,21 @@
           document.body.classList.remove('nav-open');
         });
       });
+
+      document.querySelectorAll('.video-lite').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var id = btn.getAttribute('data-yt');
+          if (!id) return;
+          var iframe = document.createElement('iframe');
+          iframe.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0';
+          iframe.title = btn.getAttribute('aria-label') || 'Job video';
+          iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+          iframe.setAttribute('allowfullscreen', '');
+          iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+          btn.replaceWith(iframe);
+        });
+      });
+
     })();
   </script>
 </body>
