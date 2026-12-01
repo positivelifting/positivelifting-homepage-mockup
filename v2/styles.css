@@ -1457,6 +1457,9 @@ a.project-card .cap h3::after {
   clip: rect(0 0 0 0);
 }
 .photo-drop {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 400;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -1678,3 +1681,36 @@ a.project-card .cap h3::after {
 .unit h4 a:hover { color: var(--red); }
 .fleet-head a { color: #fff; text-underline-offset: 3px; }
 .fleet-head a:hover { color: var(--red); }
+
+
+/* Standalone quote page */
+.photo-upload { position: relative; }
+.quote-page .quote {
+  padding-top: 28px;
+  padding-bottom: 120px;
+}
+.quote-page .quote-card {
+  position: static;
+  max-width: 52rem;
+  margin-inline: auto;
+}
+@media (min-width: 800px) {
+  .quote-page .quote-card { padding: 36px 36px 32px; }
+}
+.quote-page .page-hero .lede { max-width: 40rem; }
+.quote-page .hero-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.field label.photo-drop {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 400;
+  font-size: 15px;
+  color: var(--ink);
+}
+.field label.photo-drop strong { font-weight: 700; }
+.field label.photo-drop span { color: var(--muted-dark); font-size: 13px; }
