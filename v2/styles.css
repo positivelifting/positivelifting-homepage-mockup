@@ -35,7 +35,7 @@
   --radius-sm: 14px;
   --pill: 999px;
   --max: 1240px;
-  --nav-h: 80px;
+  --nav-h: 88px;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -117,6 +117,8 @@ body.nav-open .nav {
   flex-shrink: 0;
 }
 .logo img { height: 40px; width: auto; }
+.nav .logo { padding: 4px 10px; }
+.nav .logo img { height: 60px; width: auto; }
 .nav-links {
   display: none;
   align-items: center;
@@ -1714,3 +1716,71 @@ a.project-card .cap h3::after {
 }
 .field label.photo-drop strong { font-weight: 700; }
 .field label.photo-drop span { color: var(--muted-dark); font-size: 13px; }
+
+/* Crane helper numeric fields */
+.helper-form .unit-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+.helper-form .unit-row input { flex: 1; min-width: 0; }
+.helper-form .unit-row select {
+  width: 6.5rem;
+  flex: 0 0 6.5rem;
+}
+.helper-form .field-note {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.45;
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+.helper-form .pin-note {
+  display: inline;
+  font-size: 0.82rem;
+  color: #9a9a9a;
+}
+.helper-form .unsure {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  color: #ddd;
+  font-size: 0.92rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  cursor: pointer;
+}
+.helper-form .unsure input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--red);
+  background: none;
+  border: 0;
+  padding: 0;
+}
+.helper-form .field input:disabled {
+  opacity: 0.45;
+}
+.helper-result .entered-summary {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  background: rgba(255,255,255,0.04);
+  border-radius: 12px;
+  color: #eee;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+.helper-result .entered-summary strong { color: #fff; }
+.helper-result .call-confirm {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border: 1px solid rgba(214, 57, 58, 0.45);
+  border-radius: 12px;
+  color: #fff;
+  background: rgba(214, 57, 58, 0.12);
+  font-weight: 600;
+}

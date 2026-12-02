@@ -8,7 +8,7 @@
   <link rel="canonical" href="https://positivelifting.github.io/positivelifting-homepage-mockup/v2/crane-helper/" />
   <link rel="icon" href="../../assets/web/favicon.png" type="image/png" />
   <link rel="apple-touch-icon" href="../../assets/web/favicon.png" />
-  <link rel="stylesheet" href="../styles.css?v=9" />
+  <link rel="stylesheet" href="../styles.css?v=10" />
 </head>
 <body class="inner-page helper-page">
   <div class="preview-banner">Mockup <strong>v2</strong> — not the live site. <a href="../">Home</a></div>
@@ -47,7 +47,7 @@
       <div class="wrap">
         <p class="kicker">Crane helper</p>
         <h1>What crane do I need?</h1>
-        <p class="lede">Answer a few questions and we’ll suggest a machine class from the current fleet. It is a starting point for a conversation, not a lift plan.</p>
+        <p class="lede">Answer a few questions — including the weight and height if you know them — and we’ll suggest a machine class from the current fleet. It is a starting point for a conversation, not a lift plan.</p>
       </div>
     </section>
     <section class="page-body">
@@ -81,24 +81,25 @@
             </select>
           </div>
           <div class="field">
-            <label for="height">How high is the work?</label>
-            <select id="height" name="height">
-              <option value="">Select one</option>
-              <option value="low">A few stories or less</option>
-              <option value="mid">Mid-rise</option>
-              <option value="high">High-rise or a long reach</option>
-              <option value="unsure">Not sure yet</option>
-            </select>
+            <label for="weight">Load weight</label>
+            <div class="unit-row">
+              <input id="weight" name="weight" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 4000" />
+              <select id="unit" name="unit" aria-label="Weight unit">
+                <option value="lb" selected>lb</option>
+                <option value="ton">ton</option>
+              </select>
+            </div>
+            <label class="unsure" for="weightUnsure"><input type="checkbox" id="weightUnsure" name="weightUnsure" /> I’m not sure</label>
           </div>
           <div class="field">
-            <label for="load">How would you describe the load?</label>
-            <select id="load" name="load">
-              <option value="">Select one</option>
-              <option value="moderate">Everyday building materials or a modest unit</option>
-              <option value="heavy">A heavy mechanical piece or a large steel/staging section</option>
-              <option value="high-value">Irregular or high-value (glass, a vehicle, artwork)</option>
-              <option value="unsure">Not sure yet</option>
-            </select>
+            <label for="heightFt">Lift height (ft)</label>
+            <input id="heightFt" name="heightFt" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 50" />
+            <label class="unsure" for="heightUnsure"><input type="checkbox" id="heightUnsure" name="heightUnsure" /> I’m not sure</label>
+          </div>
+          <div class="field">
+            <label for="reachFt">Distance from the crane to where the load goes (ft)</label>
+            <p class="field-note">Measure from where the crane will sit, usually the center of the street, not from the building facade. <span class="pin-note">(the crane’s center pin)</span></p>
+            <input id="reachFt" name="reachFt" type="number" min="0" step="any" inputmode="decimal" placeholder="Optional, e.g. 25" />
           </div>
           <button class="btn btn-primary" type="submit">See suggestion</button>
         </form>
@@ -175,7 +176,7 @@
       }
 
 
-      var form = document.getElementById('helperForm');
+var form = document.getElementById('helperForm');
       var out = document.getElementById('helperResult');
       if (!form || !out) return;
 
@@ -194,97 +195,206 @@
         {name:'Cormach 150000', href:'../fleet/cormach-150000/'}
       ];
 
+      function esc(s) {
+        return String(s).replace(/[&<>"']/g, function (c) {
+          return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]);
+        });
+      }
+      function parseNum(v) {
+        if (v == null || v === '') return null;
+        var n = parseFloat(String(v).replace(/,/g, ''));
+        if (!isFinite(n) || n < 0) return null;
+        return n;
+      }
+      function formatNum(n) {
+        return Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 });
+      }
+      function formatWeight(n, unit) {
+        if (unit === 'ton') return formatNum(n) + (n === 1 ? ' ton' : ' tons');
+        return formatNum(n) + ' lb';
+      }
       function pills(list) {
         return '<div class="machine-pills">' + list.map(function (m) {
           return '<a href="' + m.href + '">' + m.name + '</a>';
         }).join('') + '</div>';
       }
+      function enteredHtml(state) {
+        var parts = [];
+        if (state.wUnsure || state.weight == null) parts.push('weight not sure');
+        else parts.push(formatWeight(state.weight, state.unit));
+        if (state.hUnsure || state.heightFt == null) parts.push('height not sure');
+        else parts.push(formatNum(state.heightFt) + ' ft high');
+        if (state.reachFt == null) parts.push('distance not given');
+        else parts.push(formatNum(state.reachFt) + ' ft from where the crane would sit, usually the center of the street — not from the building facade');
+        return '<p class="entered-summary"><strong>You entered:</strong> ' + esc(parts.join('; ')) + '.</p>';
+      }
 
-      function render(data) {
+      function render(data, state) {
         out.innerHTML =
           '<p class="suggestion-kicker">Starting suggestion</p>' +
           '<h2>' + data.title + '</h2>' +
+          enteredHtml(state) +
+          (data.callConfirm ? '<p class="call-confirm">Call us to confirm. The office needs to review this weight, height, or distance before a machine class is locked in. A lift plan is required.</p>' : '') +
           '<p>' + data.lead + '</p>' +
           (data.machines ? pills(data.machines) : '') +
           (data.extra || '') +
-          '<p class="disclaimer">This is a starting suggestion, not a lift plan and not a promise that a particular machine will be assigned. Capacities and the final crane are confirmed by the office after they see the site, the load, and the permits. Call 347-844-7160 or request a quote.</p>' +
+          '<p class="disclaimer">This is a starting suggestion, not a lift plan and not a promise that a particular machine will be assigned. Any numbers used here are only a rough starting point — they are not a load chart, and they are not a published capacity. Capacity changes with radius and setup. The office confirms capacity after they see the site, the load, and the permits. Call 347-844-7160 or request a quote.</p>' +
           '<div class="page-cta">' +
             '<a class="btn btn-primary" href="../quote/">Request a lift quote</a>' +
             '<a class="btn btn-ghost" href="tel:+13478447160">Call 347-844-7160</a>' +
           '</div>';
       }
 
+      function readState() {
+        var wUnsure = !!(form.weightUnsure && form.weightUnsure.checked);
+        var hUnsure = !!(form.heightUnsure && form.heightUnsure.checked);
+        var unit = (form.unit && form.unit.value) || 'lb';
+        var weight = wUnsure ? null : parseNum(form.weight && form.weight.value);
+        var heightFt = hUnsure ? null : parseNum(form.heightFt && form.heightFt.value);
+        var reachFt = parseNum(form.reachFt && form.reachFt.value);
+        var weightLb = weight == null ? null : (unit === 'ton' ? weight * 2000 : weight);
+        return {
+          job: form.job.value,
+          access: form.access.value,
+          unit: unit,
+          weight: weight,
+          weightLb: weightLb,
+          wUnsure: wUnsure,
+          heightFt: heightFt,
+          hUnsure: hUnsure,
+          reachFt: reachFt
+        };
+      }
+
       function suggest() {
-        var job = form.job.value;
-        var access = form.access.value;
-        var height = form.height.value;
-        var load = form.load.value;
-        if (!job && !access && !height && !load) {
+        var s = readState();
+        if (!s.job && !s.access && s.weightLb == null && !s.wUnsure && s.heightFt == null && !s.hUnsure && s.reachFt == null) {
           out.innerHTML = '<p class="helper-placeholder">Answer the questions on the left, then select “See suggestion.”</p>';
           return;
         }
 
-        var tight = access === 'tight' || access === 'overhead';
-        var open = access === 'street' || access === 'open';
-        var heavy = load === 'heavy' || load === 'high-value';
-        var high = height === 'high';
+        var tight = s.access === 'tight' || s.access === 'overhead';
+        var open = s.access === 'street' || s.access === 'open';
+
+        /* Conservative rough bands used only to tilt the class or ask you to call.
+           These are not published capacities or a load chart. */
+        var heavyWeight = s.weightLb != null && s.weightLb >= 20000;
+        var veryHeavy = s.weightLb != null && s.weightLb >= 40000;
+        var highLift = s.heightFt != null && s.heightFt >= 80;
+        var veryHigh = s.heightFt != null && s.heightFt >= 150;
+        var farReach = s.reachFt != null && s.reachFt >= 50;
+        var veryFar = s.reachFt != null && s.reachFt >= 90;
+        var comboDemand = (s.weightLb != null && s.heightFt != null && s.weightLb >= 12000 && s.heightFt >= 80) ||
+          (s.weightLb != null && s.reachFt != null && s.weightLb >= 12000 && s.reachFt >= 50) ||
+          (s.heightFt != null && s.reachFt != null && s.heightFt >= 100 && s.reachFt >= 50);
+        var callConfirm = veryHeavy || veryHigh || veryFar || comboDemand ||
+          (tight && (heavyWeight || highLift || farReach));
 
         var data;
 
-        if (job === 'vehicle' || job === 'sculpture') {
+        if (s.job === 'vehicle' || s.job === 'sculpture') {
           data = {
-            title: 'A mobile crane with specialized rigging',
-            lead: job === 'vehicle'
+            title: callConfirm ? 'Call us to confirm a mobile-crane plan' : 'A mobile crane with specialized rigging',
+            lead: s.job === 'vehicle'
               ? 'High-value vehicle lifts are usually a mobile-crane job with purpose-built rigging. The Audi rooftop reveal used a mobile crane, vehicle rigging, and a spreader beam at night in a tight urban setting.'
               : 'Large sculpture work is usually a mobile-crane job with custom rigging for an irregular load. The night sculpture installation used a high-capacity mobile crane and an experienced rigging crew. The office will name the machine once they have the weight and the site.',
-            machines: MID.concat(LARGE)
+            machines: MID.concat(LARGE),
+            callConfirm: callConfirm
           };
-        } else if (job === 'event') {
+        } else if (s.job === 'event') {
           data = {
-            title: 'A mix of mobile cranes and knucklebooms',
+            title: callConfirm ? 'Call us to confirm the mix of machines' : 'A mix of mobile cranes and knucklebooms',
             lead: 'Festival and event work often uses both classes on the same site: knucklebooms for tight or fast setups, and mobile cranes for heavier staging. Electric Zoo used mobile cranes and knucklebooms for stages, lighting, and heavier staging sections. Governors Ball included tents, staging, and tight-access lifts.',
-            machines: KNUCK.concat(MID, LARGE)
+            machines: KNUCK.concat(MID, LARGE),
+            callConfirm: callConfirm
           };
-        } else if (job === 'waterfront') {
+        } else if (s.job === 'waterfront') {
           data = {
-            title: 'A larger all-terrain crane, if the yard can take it',
+            title: callConfirm ? 'Call us to confirm a waterfront setup' : 'A larger all-terrain crane, if the yard can take it',
             lead: 'Waterfront yards can still be tight, but they often have room for an all-terrain crane. The New York Waterway job at Mill Basin used a Liebherr LTM all-terrain crane to unload vessels, steel, and equipment from a cargo ship. If the dock or yard is tight, a knuckleboom may be part of the plan too.',
-            machines: LARGE.concat(MID)
+            machines: LARGE.concat(MID),
+            callConfirm: callConfirm || veryHeavy || highLift
           };
-        } else if (access === 'overhead' || (tight && (job === 'mechanical' || job === 'hvac'))) {
-          data = {
-            title: 'Start with a knuckleboom',
-            lead: 'When a mobile crane cannot get a legal setup — limited overhead, a site under tracks, or a very tight sidewalk — a knuckleboom is usually the starting point. At the NYPD 60th Precinct, a mobile crane was not an option under the MTA tracks, and Fassi 2150 knucklebooms made a tandem pick to place an emergency generator.',
-            machines: KNUCK,
-            extra: heavy ? '<p>If the load is at the heavier end, the office may still look at a mobile crane if there is any way to set one, or at a tandem knuckleboom pick. That call is made after they see the site.</p>' : ''
-          };
+          if (data.callConfirm && !callConfirm) callConfirm = true;
+        } else if (s.access === 'overhead' || (tight && (s.job === 'mechanical' || s.job === 'hvac'))) {
+          if (callConfirm) {
+            data = {
+              title: 'Call us to confirm',
+              lead: 'A tight or limited-overhead site often starts with a knuckleboom — at the NYPD 60th Precinct, a mobile crane was not an option under the MTA tracks, and Fassi 2150 knucklebooms made a tandem pick. With the weight, height, or distance you entered, the office has to confirm whether a knuckleboom, a tandem pick, or a mobile crane (if there is any way to set one) is the right path. That is not something this form can decide.',
+              machines: KNUCK.concat(MID),
+              callConfirm: true
+            };
+          } else {
+            data = {
+              title: 'Start with a knuckleboom',
+              lead: 'When a mobile crane cannot get a legal setup — limited overhead, a site under tracks, or a very tight sidewalk — a knuckleboom is usually the starting point. At the NYPD 60th Precinct, a mobile crane was not an option under the MTA tracks, and Fassi 2150 knucklebooms made a tandem pick to place an emergency generator.',
+              machines: KNUCK,
+              callConfirm: false
+            };
+          }
         } else if (tight) {
+          if (callConfirm) {
+            data = {
+              title: 'Call us to confirm',
+              lead: 'Tight streets and sidewalks often favor a knuckleboom because it occupies less of the block, or a mid-size all-terrain crane if there is room for outriggers. With the weight, height, or distance you entered, the office needs to confirm which class can actually do the work from where the crane would sit.',
+              machines: KNUCK.concat(MID),
+              callConfirm: true
+            };
+          } else {
+            data = {
+              title: 'A knuckleboom, or a mid-size crane if the street allows',
+              lead: 'Tight streets and sidewalk setups often favor a knuckleboom because it occupies less of the block. If there is room for outriggers on the street, a mid-size all-terrain crane can also be the right machine, especially for facade or rooftop work.',
+              machines: KNUCK.concat(MID),
+              callConfirm: false
+            };
+          }
+        } else if ((highLift && heavyWeight) || veryHeavy || veryHigh || comboDemand) {
           data = {
-            title: 'A knuckleboom, or a mid-size crane if the street allows',
-            lead: 'Tight streets and sidewalk setups often favor a knuckleboom because it occupies less of the block. If there is room for outriggers on the street, a mid-size all-terrain crane can also be the right machine, especially for facade or rooftop work.',
-            machines: KNUCK.concat(MID)
+            title: callConfirm ? 'Call us to confirm — look at the larger all-terrain cranes' : 'Look at the larger all-terrain cranes',
+            lead: 'Taller lifts and heavier loads are often a job for the larger all-terrain machines, when the street can accept the setup. Flushing Point Towers used a Liebherr LTM 1250 and an LTM 1300 for heavier mechanical units, with mid-size cranes on other lifts. The office will confirm reach and capacity for your load from where the crane would sit — those figures are not published here.',
+            machines: LARGE.concat(MID),
+            callConfirm: true
           };
-        } else if (high && heavy) {
+        } else if (s.job === 'facade' || s.job === 'hvac' || s.job === 'highrise' || open) {
+          var bump = heavyWeight || highLift || farReach;
           data = {
-            title: 'Look at the larger all-terrain cranes',
-            lead: 'Taller buildings and heavier mechanical or steel loads are often a job for the larger all-terrain machines, when the street can accept the setup. Flushing Point Towers used a Liebherr LTM 1250 and an LTM 1300 for heavier mechanical units, with mid-size cranes on other lifts. The office will confirm reach and capacity for your load — those figures are not published here.',
-            machines: LARGE.concat(MID)
-          };
-        } else if (job === 'facade' || job === 'hvac' || job === 'highrise' || open) {
-          data = {
-            title: 'A mid-size all-terrain crane is a common starting point',
-            lead: 'With a normal street setup, a mid-size all-terrain crane handles a lot of rooftop, facade, and high-rise material work. The Aston Martin showroom used an LTM 1100 and a Grove GMK 3050 B. Flushing Point used a GMK 3050 B and an LTM 1100 for roof materials. If the load or the height is on the heavier side, the larger LTM 1250 or LTM 1300-6.3 may be in the conversation too.',
-            machines: MID.concat(LARGE)
+            title: bump
+              ? 'A mid-size all-terrain crane is a common starting point — call us to confirm if it is enough'
+              : 'A mid-size all-terrain crane is a common starting point',
+            lead: 'With a normal street setup, a mid-size all-terrain crane handles a lot of rooftop, facade, and high-rise material work. The Aston Martin showroom used an LTM 1100 and a Grove GMK 3050 B. Flushing Point used a GMK 3050 B and an LTM 1100 for roof materials. If the load, the height, or the distance is on the heavier side, the larger LTM 1250 or LTM 1300-6.3 may be in the conversation too.',
+            machines: MID.concat(LARGE),
+            callConfirm: bump
           };
         } else {
           data = {
-            title: 'It depends on the street as much as the load',
+            title: callConfirm ? 'Call us to confirm' : 'It depends on the street as much as the load',
             lead: 'If the site is tight or has limited overhead, start by looking at the knuckleboom trucks. If there is room to set a mobile crane on the street, the mid-size all-terrain group is the usual starting point, with the larger Liebherrs considered for heavier or higher work. Share the address, the load, and a photo, and the office will pick the machine.',
-            machines: KNUCK.concat(MID, LARGE)
+            machines: KNUCK.concat(MID, LARGE),
+            callConfirm: callConfirm
           };
         }
-        render(data);
+        render(data, s);
       }
+
+      function bindUnsure(checkId, inputId) {
+        var c = document.getElementById(checkId);
+        var i = document.getElementById(inputId);
+        if (!c || !i) return;
+        var sync = function () {
+          i.disabled = c.checked;
+          if (c.checked) i.value = '';
+        };
+        c.addEventListener('change', sync);
+        i.addEventListener('input', function () {
+          if (i.value) {
+            c.checked = false;
+            i.disabled = false;
+          }
+        });
+        sync();
+      }
+      bindUnsure('weightUnsure', 'weight');
+      bindUnsure('heightUnsure', 'heightFt');
 
       form.addEventListener('submit', function (e) {
         e.preventDefault();
@@ -292,18 +402,39 @@
         if (out.scrollIntoView) out.scrollIntoView({ behavior: document.body.classList.contains('shot') ? 'auto' : 'smooth', block: 'start' });
       });
 
-      // Optional demo query: ?job=hvac&access=tight&height=mid&load=moderate
+      // Optional demo / deep links: ?demo=1 or ?job=&access=&weight=&unit=&heightFt=&reachFt=
+      // Older ?height=mid&load=moderate links still map to a rough numeric starting point.
       var params = new URLSearchParams(location.search);
-      ['job','access','height','load'].forEach(function (k) {
+      ['job','access','unit','weight','heightFt','reachFt'].forEach(function (k) {
         if (params.get(k) && form[k]) form[k].value = params.get(k);
       });
-      if (params.get('job') || params.get('demo') === '1') {
+      if (params.get('weightUnsure') === '1' && form.weightUnsure) form.weightUnsure.checked = true;
+      if (params.get('heightUnsure') === '1' && form.heightUnsure) form.heightUnsure.checked = true;
+      if (params.get('height') && !params.get('heightFt') && form.heightFt) {
+        var h = params.get('height');
+        if (h === 'low') form.heightFt.value = '30';
+        else if (h === 'mid') form.heightFt.value = '50';
+        else if (h === 'high') form.heightFt.value = '160';
+        else if (parseNum(h) != null) form.heightFt.value = String(parseNum(h));
+      }
+      if (params.get('load') && !params.get('weight') && form.weight) {
+        var l = params.get('load');
+        if (l === 'moderate') { form.weight.value = '4000'; form.unit.value = 'lb'; }
+        else if (l === 'heavy') { form.weight.value = '25000'; form.unit.value = 'lb'; }
+      }
+      if (params.get('job') || params.get('demo') === '1' || params.get('weight') || params.get('heightFt') || params.get('height') || params.get('reachFt')) {
         if (params.get('demo') === '1') {
           form.job.value = form.job.value || 'hvac';
           form.access.value = form.access.value || 'tight';
-          form.height.value = form.height.value || 'mid';
-          form.load.value = form.load.value || 'moderate';
+          if (!form.weight.value && !form.weightUnsure.checked) {
+            form.weight.value = '4000';
+            form.unit.value = 'lb';
+          }
+          if (!form.heightFt.value && !form.heightUnsure.checked) form.heightFt.value = '50';
+          if (!form.reachFt.value) form.reachFt.value = '25';
         }
+        if (form.weightUnsure) form.weight.disabled = form.weightUnsure.checked;
+        if (form.heightUnsure) form.heightFt.disabled = form.heightUnsure.checked;
         suggest();
       }
 
