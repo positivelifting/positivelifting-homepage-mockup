@@ -1146,7 +1146,6 @@ a.project-card .cap h3::after {
 }
 @media (max-width: 799px) {
   body:not(.shot) .project-page .project-hero { margin-bottom: 0; }
-  body:not(.shot).project-page { padding-bottom: 0; }
 }
 
 /* Featured Audi AG quote on homepage */
@@ -1298,7 +1297,8 @@ a.project-card .cap h3::after {
   font-size: 0.85rem;
   font-weight: 600;
   letter-spacing: 0.02em;
-  padding: 8px 14px;
+  padding: 10px 14px;
+  min-height: 44px;
   border-radius: 999px;
   cursor: pointer;
 }
@@ -1384,8 +1384,8 @@ a.project-card .cap h3::after {
 @media (max-width: 640px) {
   .index-grid { grid-template-columns: 1fr; }
   .index-card { aspect-ratio: 16 / 10; }
-  .filters { gap: 6px; }
-  .filters button { font-size: 0.8rem; padding: 7px 12px; }
+  .filters { gap: 8px; }
+  .filters button { font-size: 0.85rem; padding: 10px 14px; min-height: 44px; }
   .pager { grid-template-columns: 1fr; }
 }
 
@@ -1431,7 +1431,9 @@ a.project-card .cap h3::after {
   border-bottom: 1px solid transparent;
   opacity: 0.82;
 }
-.wordmark:hover { opacity: 1; border-bottom-color: var(--red); color: #fff; }
+@media (hover: hover) and (pointer: fine) {
+  .wordmark:hover { opacity: 1; border-bottom-color: var(--red); color: #fff; }
+}
 .wordmark span { color: var(--muted); font-weight: 600; margin-left: 6px; font-size: 0.78rem; letter-spacing: 0.04em; }
 
 .helper-band {
@@ -1659,8 +1661,8 @@ a.project-card .cap h3::after {
   .btn.nav-cta { min-height: 54px; padding: 13px 28px; font-size: 17px; }
 }
 @media (max-width: 799px) {
-  .logo-strip .wrap { flex-direction: column; gap: 6px; }
-  .page-hero { padding-top: 120px; }
+  .logo-strip .wrap:not(.logo-marquee) { flex-direction: column; gap: 6px; }
+  .page-hero { padding-top: 104px; }
 }
 
 .project-hero .mark, .typo-hero {
@@ -1802,3 +1804,94 @@ a.project-card .cap h3::after {
   text-underline-offset: 3px;
 }
 .helper-result .next-up a:hover { color: var(--red); }
+
+/* Phone layout: client chips, sticky-bar clearance, tap targets */
+@media (max-width: 799px) {
+  :root {
+    --sticky-cta-space: calc(88px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .sticky-cta {
+    background: rgba(11, 12, 14, 0.96);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+  .sticky-cta .btn {
+    min-height: 48px;
+  }
+
+  .footer {
+    padding-bottom: var(--sticky-cta-space);
+  }
+  .page-body {
+    padding-bottom: 48px;
+  }
+  .quote,
+  .quote-page .quote {
+    padding-bottom: 48px;
+  }
+  .index-grid-wrap {
+    padding-bottom: 48px;
+  }
+
+  .logo-strip {
+    padding: 22px 0 18px;
+  }
+  .logo-strip .wrap {
+    margin-bottom: 12px;
+  }
+  .logo-strip .wrap.logo-marquee {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 4px;
+  }
+  .wordmark {
+    font-size: 0.88rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    padding: 10px 12px;
+    min-height: 44px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    opacity: 1;
+    color: #fff;
+    text-decoration: none;
+  }
+  .wordmark:hover,
+  .wordmark:active,
+  .wordmark:focus,
+  .wordmark:focus-visible {
+    opacity: 1;
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.32);
+    background: rgba(255, 255, 255, 0.1);
+    border-bottom-color: rgba(255, 255, 255, 0.32);
+    outline: none;
+  }
+
+  .footer a {
+    display: inline-block;
+    padding: 8px 0;
+    min-height: 44px;
+  }
+
+  .helper-form .unsure {
+    min-height: 44px;
+  }
+  .helper-form .field select,
+  .helper-form .field input,
+  .field input,
+  .field select,
+  .field textarea {
+    font-size: 16px;
+  }
+
+}
