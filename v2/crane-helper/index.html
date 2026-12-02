@@ -266,6 +266,43 @@ var form = document.getElementById('helperForm');
         };
       }
 
+function requiredBoomFt(s) {
+        if (s.heightFt == null || s.reachFt == null) return null;
+        return Math.sqrt(s.heightFt * s.heightFt + s.reachFt * s.reachFt);
+      }
+
+      /* Machine-class bands only. Not a load chart and not published capacities. */
+      function knuckleRuledOut(s) {
+        if (s.heightFt != null && s.heightFt > 100) return 'nyc';
+        var boom = requiredBoomFt(s);
+        if (boom != null && boom > 90) return 'geometry';
+        if (s.weightLb != null) {
+          var w = s.weightLb, r = s.reachFt;
+          if (w >= 30000) return 'weight';
+          if (r != null) {
+            if (r >= 85 && w >= 4000) return 'weight';
+            if (r >= 75 && w >= 7000) return 'weight';
+            if (r >= 55 && w >= 14000) return 'weight';
+            if (r >= 40 && w >= 20000) return 'weight';
+          }
+        }
+        return null;
+      }
+
+      function midRuledOut(s) {
+        if (s.heightFt != null && s.heightFt > 150) return 'height';
+        if (s.weightLb != null) {
+          var w = s.weightLb, r = s.reachFt;
+          if (w >= 18000) return 'weight';
+          if (r != null) {
+            if (r >= 90 && w >= 12000) return 'weight';
+            if (r >= 110 && w >= 8000) return 'weight';
+            if (r >= 130) return 'weight';
+          }
+        }
+        return null;
+      }
+
       function suggest() {
         var s = readState();
         if (!s.job && !s.access && s.weightLb == null && !s.wUnsure && s.heightFt == null && !s.hUnsure && s.reachFt == null) {
@@ -275,102 +312,107 @@ var form = document.getElementById('helperForm');
 
         var tight = s.access === 'tight' || s.access === 'overhead';
         var open = s.access === 'street' || s.access === 'open';
+        var knuckleOut = knuckleRuledOut(s);
+        var midOut = midRuledOut(s);
+        var limitedOverhead = s.access === 'overhead';
+        var review = (s.weightLb != null && s.weightLb >= 22000) ||
+          (s.heightFt != null && s.heightFt > 280) ||
+          (knuckleOut && midOut) ||
+          (knuckleOut && tight) ||
+          (limitedOverhead && knuckleOut);
 
-        /* Conservative rough bands used only to tilt the class or ask you to call.
-           These are not published capacities or a load chart. */
-        var heavyWeight = s.weightLb != null && s.weightLb >= 20000;
-        var veryHeavy = s.weightLb != null && s.weightLb >= 40000;
-        var highLift = s.heightFt != null && s.heightFt >= 80;
-        var veryHigh = s.heightFt != null && s.heightFt >= 150;
-        var farReach = s.reachFt != null && s.reachFt >= 50;
-        var veryFar = s.reachFt != null && s.reachFt >= 90;
-        var comboDemand = (s.weightLb != null && s.heightFt != null && s.weightLb >= 12000 && s.heightFt >= 80) ||
-          (s.weightLb != null && s.reachFt != null && s.weightLb >= 12000 && s.reachFt >= 50) ||
-          (s.heightFt != null && s.reachFt != null && s.heightFt >= 100 && s.reachFt >= 50);
-        var callConfirm = veryHeavy || veryHigh || veryFar || comboDemand ||
-          (tight && (heavyWeight || highLift || farReach));
-
+        var nycNote = ' In New York City, knuckleboom and boom-truck height is capped at 100 feet in all five boroughs, so a lift taller than that starts with a mobile crane.';
+        var geometryNote = ' With this height and distance from where the crane would sit, a knuckleboom is not the starting point.';
         var data;
+        var midLead = 'A mid-size all-terrain crane — a Grove GMK 3050 or a Liebherr LTM 1100 — is a common starting point when the street can accept the setup. The Aston Martin showroom used an LTM 1100 and a Grove GMK 3050 B. Flushing Point used a GMK 3050 B and an LTM 1100 for roof materials. If the load, the height, or the distance is on the heavier side, the larger LTM 1250 or LTM 1300-6.3 may be in the conversation too.';
+        var largeLead = 'Taller lifts and heavier loads are often a job for the larger all-terrain machines, when the street can accept the setup. Flushing Point Towers used a Liebherr LTM 1250 and an LTM 1300 for heavier mechanical units, with mid-size cranes on other lifts. The office will confirm reach and the final machine from where the crane would sit — those figures are not published here.';
 
         if (s.job === 'vehicle' || s.job === 'sculpture') {
           data = {
-            title: callConfirm ? 'Call us to confirm a mobile-crane plan' : 'A mobile crane with specialized rigging',
-            lead: s.job === 'vehicle'
+            title: review ? 'Call us to confirm a mobile-crane plan' : 'A mobile crane with specialized rigging',
+            lead: (s.job === 'vehicle'
               ? 'High-value vehicle lifts are usually a mobile-crane job with purpose-built rigging. The Audi rooftop reveal used a mobile crane, vehicle rigging, and a spreader beam at night in a tight urban setting.'
-              : 'Large sculpture work is usually a mobile-crane job with custom rigging for an irregular load. The night sculpture installation used a high-capacity mobile crane and an experienced rigging crew. The office will name the machine once they have the weight and the site.',
-            machines: MID.concat(LARGE),
-            callConfirm: callConfirm
+              : 'Large sculpture work is usually a mobile-crane job with custom rigging for an irregular load. The night sculpture installation used a mobile crane and an experienced rigging crew. The office will name the machine once they have the weight and the site.')
+              + (knuckleOut === 'nyc' ? nycNote : ''),
+            machines: midOut ? LARGE.concat(MID) : MID.concat(LARGE),
+            callConfirm: review || !!knuckleOut
           };
         } else if (s.job === 'event') {
-          data = {
-            title: callConfirm ? 'Call us to confirm the mix of machines' : 'A mix of mobile cranes and knucklebooms',
-            lead: 'Festival and event work often uses both classes on the same site: knucklebooms for tight or fast setups, and mobile cranes for heavier staging. Electric Zoo used mobile cranes and knucklebooms for stages, lighting, and heavier staging sections. Governors Ball included tents, staging, and tight-access lifts.',
-            machines: KNUCK.concat(MID, LARGE),
-            callConfirm: callConfirm
-          };
+          if (knuckleOut) {
+            data = {
+              title: review ? 'Call us to confirm a mobile-crane plan' : 'Start with a mobile crane',
+              lead: 'Festival and event work can use both machine classes, but with the height or distance you entered a knuckleboom is not the starting point.' + (knuckleOut === 'nyc' ? nycNote : '') + ' Electric Zoo used mobile cranes for heavier staging sections. Governors Ball included tents, staging, and tight-access lifts.',
+              machines: midOut ? LARGE.concat(MID) : MID.concat(LARGE),
+              callConfirm: review
+            };
+          } else {
+            data = {
+              title: review ? 'Call us to confirm the mix of machines' : 'A mix of mobile cranes and knucklebooms',
+              lead: 'Festival and event work often uses both classes on the same site: knucklebooms for tight or fast setups, and mobile cranes for heavier staging. Electric Zoo used mobile cranes and knucklebooms for stages, lighting, and heavier staging sections. Governors Ball included tents, staging, and tight-access lifts.',
+              machines: KNUCK.concat(MID, LARGE),
+              callConfirm: review
+            };
+          }
         } else if (s.job === 'waterfront') {
           data = {
-            title: callConfirm ? 'Call us to confirm a waterfront setup' : 'A larger all-terrain crane, if the yard can take it',
-            lead: 'Waterfront yards can still be tight, but they often have room for an all-terrain crane. The New York Waterway job at Mill Basin used a Liebherr LTM all-terrain crane to unload vessels, steel, and equipment from a cargo ship. If the dock or yard is tight, a knuckleboom may be part of the plan too.',
+            title: review || midOut ? 'Call us to confirm a waterfront setup' : 'A larger all-terrain crane, if the yard can take it',
+            lead: 'Waterfront yards can still be tight, but they often have room for an all-terrain crane. The New York Waterway job at Mill Basin used a Liebherr LTM all-terrain crane to unload vessels, steel, and equipment from a cargo ship.' + (knuckleOut ? ' With these numbers, a knuckleboom is not the starting point.' : ' If the dock or yard is tight, a knuckleboom may be part of the plan too.') + (knuckleOut === 'nyc' ? nycNote : ''),
             machines: LARGE.concat(MID),
-            callConfirm: callConfirm || veryHeavy || highLift
+            callConfirm: true
           };
-          if (data.callConfirm && !callConfirm) callConfirm = true;
-        } else if (s.access === 'overhead' || (tight && (s.job === 'mechanical' || s.job === 'hvac'))) {
-          if (callConfirm) {
-            data = {
-              title: 'Call us to confirm',
-              lead: 'A tight or limited-overhead site often starts with a knuckleboom — at the NYPD 60th Precinct, a mobile crane was not an option under the MTA tracks, and Fassi 2150 knucklebooms made a tandem pick. With the weight, height, or distance you entered, the office has to confirm whether a knuckleboom, a tandem pick, or a mobile crane (if there is any way to set one) is the right path. That is not something this form can decide.',
-              machines: KNUCK.concat(MID),
-              callConfirm: true
-            };
-          } else {
-            data = {
-              title: 'Start with a knuckleboom',
-              lead: 'When a mobile crane cannot get a legal setup — limited overhead, a site under tracks, or a very tight sidewalk — a knuckleboom is usually the starting point. At the NYPD 60th Precinct, a mobile crane was not an option under the MTA tracks, and Fassi 2150 knucklebooms made a tandem pick to place an emergency generator.',
-              machines: KNUCK,
-              callConfirm: false
-            };
-          }
-        } else if (tight) {
-          if (callConfirm) {
-            data = {
-              title: 'Call us to confirm',
-              lead: 'Tight streets and sidewalks often favor a knuckleboom because it occupies less of the block, or a mid-size all-terrain crane if there is room for outriggers. With the weight, height, or distance you entered, the office needs to confirm which class can actually do the work from where the crane would sit.',
-              machines: KNUCK.concat(MID),
-              callConfirm: true
-            };
-          } else {
-            data = {
-              title: 'A knuckleboom, or a mid-size crane if the street allows',
-              lead: 'Tight streets and sidewalk setups often favor a knuckleboom because it occupies less of the block. If there is room for outriggers on the street, a mid-size all-terrain crane can also be the right machine, especially for facade or rooftop work.',
-              machines: KNUCK.concat(MID),
-              callConfirm: false
-            };
-          }
-        } else if ((highLift && heavyWeight) || veryHeavy || veryHigh || comboDemand) {
+        } else if (limitedOverhead && knuckleOut) {
           data = {
-            title: callConfirm ? 'Call us to confirm — look at the larger all-terrain cranes' : 'Look at the larger all-terrain cranes',
-            lead: 'Taller lifts and heavier loads are often a job for the larger all-terrain machines, when the street can accept the setup. Flushing Point Towers used a Liebherr LTM 1250 and an LTM 1300 for heavier mechanical units, with mid-size cranes on other lifts. The office will confirm reach and capacity for your load from where the crane would sit — those figures are not published here.',
+            title: 'Call us to confirm',
+            lead: 'Limited overhead or a site under tracks often rules out a mobile crane — at the NYPD 60th Precinct, a mobile crane was not an option under the MTA tracks, and Fassi 2150 knucklebooms made a tandem pick.' + (knuckleOut === 'nyc' ? nycNote : geometryNote) + ' With the numbers you entered, this form will not start with a knuckleboom, and a mobile crane may still be impossible on this site. The office has to review the setup, the load, and the permits.',
+            machines: midOut ? LARGE.concat(MID, KNUCK) : MID.concat(KNUCK, LARGE),
+            callConfirm: true
+          };
+        } else if (knuckleOut) {
+          var startMid = !midOut;
+          data = {
+            title: startMid
+              ? (review ? 'Call us to confirm — start with a mid-size all-terrain crane' : 'Start with a mid-size all-terrain crane')
+              : 'Call us to confirm — look at the larger all-terrain cranes',
+            lead: (tight
+              ? 'Tight sidewalks often start with a knuckleboom, but not for this lift.'
+              : '') + (knuckleOut === 'nyc' ? nycNote : geometryNote) + ' ' + (startMid ? midLead : largeLead) + (tight ? ' On a tight sidewalk, the office has to confirm whether there is a legal place to set a mobile crane.' : ''),
+            machines: startMid ? MID.concat(LARGE) : LARGE.concat(MID),
+            callConfirm: review || tight
+          };
+        } else if (s.access === 'overhead' || (tight && (s.job === 'mechanical' || s.job === 'hvac'))) {
+          data = {
+            title: 'Start with a knuckleboom',
+            lead: 'When a mobile crane cannot get a legal setup — limited overhead, a site under tracks, or a very tight sidewalk — a knuckleboom is usually the starting point. At the NYPD 60th Precinct, a mobile crane was not an option under the MTA tracks, and Fassi 2150 knucklebooms made a tandem pick to place an emergency generator.',
+            machines: KNUCK,
+            callConfirm: false
+          };
+        } else if (tight) {
+          data = {
+            title: 'A knuckleboom, or a mid-size crane if the street allows',
+            lead: 'Tight streets and sidewalk setups often favor a knuckleboom because it occupies less of the block. If there is room for outriggers on the street, a mid-size all-terrain crane can also be the right machine, especially for facade or rooftop work.',
+            machines: KNUCK.concat(MID),
+            callConfirm: false
+          };
+        } else if (midOut) {
+          data = {
+            title: 'Call us to confirm — look at the larger all-terrain cranes',
+            lead: largeLead,
             machines: LARGE.concat(MID),
             callConfirm: true
           };
         } else if (s.job === 'facade' || s.job === 'hvac' || s.job === 'highrise' || open) {
-          var bump = heavyWeight || highLift || farReach;
           data = {
-            title: bump
-              ? 'A mid-size all-terrain crane is a common starting point — call us to confirm if it is enough'
-              : 'A mid-size all-terrain crane is a common starting point',
-            lead: 'With a normal street setup, a mid-size all-terrain crane handles a lot of rooftop, facade, and high-rise material work. The Aston Martin showroom used an LTM 1100 and a Grove GMK 3050 B. Flushing Point used a GMK 3050 B and an LTM 1100 for roof materials. If the load, the height, or the distance is on the heavier side, the larger LTM 1250 or LTM 1300-6.3 may be in the conversation too.',
+            title: 'A mid-size all-terrain crane is a common starting point',
+            lead: midLead,
             machines: MID.concat(LARGE),
-            callConfirm: bump
+            callConfirm: false
           };
         } else {
           data = {
-            title: callConfirm ? 'Call us to confirm' : 'It depends on the street as much as the load',
+            title: 'It depends on the street as much as the load',
             lead: 'If the site is tight or has limited overhead, start by looking at the knuckleboom trucks. If there is room to set a mobile crane on the street, the mid-size all-terrain group is the usual starting point, with the larger Liebherrs considered for heavier or higher work. Share the address, the load, and a photo, and the office will pick the machine.',
             machines: KNUCK.concat(MID, LARGE),
-            callConfirm: callConfirm
+            callConfirm: false
           };
         }
         render(data, s);
