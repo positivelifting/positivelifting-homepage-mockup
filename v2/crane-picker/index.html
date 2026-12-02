@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Cache-Control" content="no-cache, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <title>Crane Picker — What Crane Do I Need? — Positive Lifting</title>
   <meta name="description" content="The Crane Picker names a starting machine from Positive Lifting’s current fleet, based on the job, the site, and the load. Not a lift plan." />
   <link rel="canonical" href="https://positivelifting.github.io/positivelifting-homepage-mockup/v2/crane-picker/" />
@@ -52,11 +55,11 @@
     </section>
     <section class="page-body">
       <div class="wrap helper-grid">
-        <form class="helper-form" id="helperForm">
+        <form class="helper-form" id="helperForm" autocomplete="off" data-lpignore="true">
           <p class="hint">This form names a starting machine from the current fleet. It is not a lift plan, and it does not assign a crane to your job. The office confirms the machine against the load chart after they see the site, the load, and the permits.</p>
           <div class="field">
             <label for="job">What are you lifting?</label>
-            <select id="job" name="job">
+            <select id="job" name="job" autocomplete="off">
               <option value="">Select one</option>
               <option value="hvac">HVAC, roofing, or rooftop equipment</option>
               <option value="facade">Glass, windows, or facade panels</option>
@@ -71,7 +74,7 @@
           </div>
           <div class="field">
             <label for="access">How tight is the setup?</label>
-            <select id="access" name="access">
+            <select id="access" name="access" autocomplete="off">
               <option value="">Select one</option>
               <option value="street">Street setup with room for outriggers</option>
               <option value="tight">Sidewalk or a tight city street</option>
@@ -83,23 +86,23 @@
           <div class="field">
             <label for="weight">Load weight</label>
             <div class="unit-row">
-              <input id="weight" name="weight" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 4000" />
-              <select id="unit" name="unit" aria-label="Weight unit">
+              <input id="weight" name="weight" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 4000" autocomplete="off" />
+              <select id="unit" name="unit" aria-label="Weight unit" autocomplete="off">
                 <option value="lb" selected>lb</option>
                 <option value="ton">ton</option>
               </select>
             </div>
-            <label class="unsure" for="weightUnsure"><input type="checkbox" id="weightUnsure" name="weightUnsure" /> I’m not sure</label>
+            <label class="unsure" for="weightUnsure"><input type="checkbox" id="weightUnsure" name="weightUnsure" autocomplete="off" /> I’m not sure</label>
           </div>
           <div class="field">
             <label for="heightFt">Lift height (ft)</label>
-            <input id="heightFt" name="heightFt" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 50" />
-            <label class="unsure" for="heightUnsure"><input type="checkbox" id="heightUnsure" name="heightUnsure" /> I’m not sure</label>
+            <input id="heightFt" name="heightFt" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 50" autocomplete="off" />
+            <label class="unsure" for="heightUnsure"><input type="checkbox" id="heightUnsure" name="heightUnsure" autocomplete="off" /> I’m not sure</label>
           </div>
           <div class="field">
             <label for="reachFt">Distance from the crane to where the load goes (ft)</label>
             <p class="field-note">Measure from where the crane will sit, usually the center of the street, not from the building facade. <span class="pin-note">(the crane’s center pin)</span></p>
-            <input id="reachFt" name="reachFt" type="number" min="0" step="any" inputmode="decimal" placeholder="Optional, e.g. 25" />
+            <input id="reachFt" name="reachFt" type="number" min="0" step="any" inputmode="decimal" placeholder="Optional, e.g. 25" autocomplete="off" />
           </div>
           <button class="btn btn-primary" type="submit">See suggestion</button>
         </form>
@@ -514,27 +517,56 @@ var form = document.getElementById('helperForm');
         if (out.scrollIntoView) out.scrollIntoView({ behavior: document.body.classList.contains('shot') ? 'auto' : 'smooth', block: 'start' });
       });
 
+      var PLACEHOLDER = '<p class="helper-placeholder">Answer the questions on the left, then select “See suggestion.”</p>';
+      var skipNextPageshowReset = false;
+
+      function resetPicker() {
+        if (!form || !out) return;
+        form.reset();
+        if (form.weight) form.weight.disabled = false;
+        if (form.heightFt) form.heightFt.disabled = false;
+        if (form.weightUnsure) form.weightUnsure.checked = false;
+        if (form.heightUnsure) form.heightUnsure.checked = false;
+        out.innerHTML = PLACEHOLDER;
+      }
+
+      function hasDeepLink(params) {
+        return !!(params.get('job') || params.get('access') || params.get('demo') === '1' ||
+          params.get('weight') || params.get('heightFt') || params.get('height') ||
+          params.get('reachFt') || params.get('weightUnsure') === '1' ||
+          params.get('heightUnsure') === '1' || params.get('load'));
+      }
+
+      function stripQuery() {
+        if (history.replaceState) {
+          history.replaceState(null, '', location.pathname + (location.hash || ''));
+        }
+      }
+
       // Optional demo / deep links: ?demo=1 or ?job=&access=&weight=&unit=&heightFt=&reachFt=
       // Older ?height=mid&load=moderate links still map to a rough numeric starting point.
-      var params = new URLSearchParams(location.search);
-      ['job','access','unit','weight','heightFt','reachFt'].forEach(function (k) {
-        if (params.get(k) && form[k]) form[k].value = params.get(k);
-      });
-      if (params.get('weightUnsure') === '1' && form.weightUnsure) form.weightUnsure.checked = true;
-      if (params.get('heightUnsure') === '1' && form.heightUnsure) form.heightUnsure.checked = true;
-      if (params.get('height') && !params.get('heightFt') && form.heightFt) {
-        var h = params.get('height');
-        if (h === 'low') form.heightFt.value = '30';
-        else if (h === 'mid') form.heightFt.value = '50';
-        else if (h === 'high') form.heightFt.value = '160';
-        else if (parseNum(h) != null) form.heightFt.value = String(parseNum(h));
-      }
-      if (params.get('load') && !params.get('weight') && form.weight) {
-        var l = params.get('load');
-        if (l === 'moderate') { form.weight.value = '4000'; form.unit.value = 'lb'; }
-        else if (l === 'heavy') { form.weight.value = '25000'; form.unit.value = 'lb'; }
-      }
-      if (params.get('job') || params.get('demo') === '1' || params.get('weight') || params.get('heightFt') || params.get('height') || params.get('reachFt')) {
+      // They fill the form on this first arrival only; the query is then removed so a
+      // refresh or a later visit to this page starts blank.
+      function consumeDeepLink() {
+        var params = new URLSearchParams(location.search);
+        if (!hasDeepLink(params)) return false;
+        ['job','access','unit','weight','heightFt','reachFt'].forEach(function (k) {
+          if (params.get(k) && form[k]) form[k].value = params.get(k);
+        });
+        if (params.get('weightUnsure') === '1' && form.weightUnsure) form.weightUnsure.checked = true;
+        if (params.get('heightUnsure') === '1' && form.heightUnsure) form.heightUnsure.checked = true;
+        if (params.get('height') && !params.get('heightFt') && form.heightFt) {
+          var h = params.get('height');
+          if (h === 'low') form.heightFt.value = '30';
+          else if (h === 'mid') form.heightFt.value = '50';
+          else if (h === 'high') form.heightFt.value = '160';
+          else if (parseNum(h) != null) form.heightFt.value = String(parseNum(h));
+        }
+        if (params.get('load') && !params.get('weight') && form.weight) {
+          var l = params.get('load');
+          if (l === 'moderate') { form.weight.value = '4000'; form.unit.value = 'lb'; }
+          else if (l === 'heavy') { form.weight.value = '25000'; form.unit.value = 'lb'; }
+        }
         if (params.get('demo') === '1') {
           form.job.value = form.job.value || 'hvac';
           form.access.value = form.access.value || 'tight';
@@ -548,7 +580,27 @@ var form = document.getElementById('helperForm');
         if (form.weightUnsure) form.weight.disabled = form.weightUnsure.checked;
         if (form.heightUnsure) form.heightFt.disabled = form.heightUnsure.checked;
         suggest();
+        stripQuery();
+        return true;
       }
+
+      // Start blank so the browser cannot restore an earlier visit, then apply a
+      // shareable link only for this first arrival.
+      resetPicker();
+      if (consumeDeepLink()) skipNextPageshowReset = true;
+
+      window.addEventListener('pageshow', function (e) {
+        if (e.persisted) {
+          skipNextPageshowReset = false;
+          resetPicker();
+          return;
+        }
+        if (skipNextPageshowReset) {
+          skipNextPageshowReset = false;
+          return;
+        }
+        resetPicker();
+      });
 
     })();
   </script>
