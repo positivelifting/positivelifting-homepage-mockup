@@ -1579,7 +1579,7 @@ a.project-card .cap h3::after {
 .related h2 { margin: 0 0 16px; }
 .footer .yards { margin-top: 14px; }
 
-/* Crane helper */
+/* Crane picker */
 .helper-page .page-hero { padding-bottom: 20px; }
 .helper-grid {
   display: grid;
@@ -1717,7 +1717,7 @@ a.project-card .cap h3::after {
 .field label.photo-drop strong { font-weight: 700; }
 .field label.photo-drop span { color: var(--muted-dark); font-size: 13px; }
 
-/* Crane helper numeric fields */
+/* Crane picker numeric fields */
 .helper-form .unit-row {
   display: flex;
   gap: 8px;
@@ -1784,3 +1784,21 @@ a.project-card .cap h3::after {
   background: rgba(214, 57, 58, 0.12);
   font-weight: 600;
 }
+
+.helper-result .machine-pills.best-pick a {
+  border-color: var(--red);
+  background: rgba(214, 57, 58, 0.16);
+  font-size: 1.02rem;
+  padding: 10px 16px;
+}
+.helper-result .next-up {
+  margin: 0 0 16px;
+  color: #ddd;
+  font-size: 0.95rem;
+}
+.helper-result .next-up a {
+  color: #fff;
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+.helper-result .next-up a:hover { color: var(--red); }
