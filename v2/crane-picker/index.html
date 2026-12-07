@@ -189,6 +189,7 @@ var form = document.getElementById('helperForm');
       var out = document.getElementById('helperResult');
       if (!form || !out) return;
 
+      var GMK3050LB = {name:'Grove GMK 3050 LB', href:'../fleet/grove-gmk-3050-lb/'};
       var GMK3050B = {name:'Grove GMK 3050 B', href:'../fleet/grove-gmk-3050-b/'};
       var LTM1100 = {name:'Liebherr LTM 1100-4.2', href:'../fleet/liebherr-ltm-1100-4-2/'};
       var LTM1250 = {name:'Liebherr LTM 1250', href:'../fleet/liebherr-ltm-1250/'};
@@ -313,73 +314,107 @@ var form = document.getElementById('helperForm');
         return 'geometry';
       }
 
-      function gmk3050Out(s) {
-        if (s.heightFt != null && s.heightFt > 150) return true;
-        var boom = requiredBoomFt(s);
-        if (boom != null && boom > 140) return true;
-        if (s.weightLb != null) {
-          var w = s.weightLb, r = s.reachFt;
-          if (w >= 12000) return true;
-          if (r != null) {
-            if (r >= 70 && w >= 6500) return true;
-            if (r >= 80 && w >= 5000) return true;
-            if (r >= 90 && w >= 4000) return true;
-            if (r >= 110 && w >= 2500) return true;
-            if (r >= 125) return true;
-          }
-        }
-        return false;
+      function requiredCraneBoom(s) {
+        if (s.heightFt == null || s.reachFt == null) return null;
+        var rise = s.heightFt + 12 - 8;
+        return Math.sqrt(rise * rise + s.reachFt * s.reachFt);
       }
 
-      function ltm1100Out(s) {
-        if (s.heightFt != null && s.heightFt > 180) return true;
-        var boom = requiredBoomFt(s);
-        if (boom != null && boom > 170) return true;
-        if (s.weightLb != null) {
-          var w = s.weightLb, r = s.reachFt;
-          if (w >= 22000) return true;
-          if (r != null) {
-            if (r >= 80 && w >= 16000) return true;
-            if (r >= 90 && w >= 14000) return true;
-            if (r >= 110 && w >= 9000) return true;
-            if (r >= 130 && w >= 5500) return true;
-            if (r >= 150) return true;
-          }
+      function craneRowCap(points, radius) {
+        if (radius == null) return null;
+        if (radius <= points[0][0]) return points[0][1];
+        var last = points[points.length - 1];
+        if (radius > last[0]) return null;
+        var i;
+        for (i = 0; i < points.length; i++) {
+          if (points[i][0] >= radius) return points[i][1];
         }
-        return false;
+        return null;
       }
 
-      function ltm1250Out(s) {
-        if (s.heightFt != null && s.heightFt > 197) return true;
-        var boom = requiredBoomFt(s);
-        if (boom != null && boom > 190) return true;
-        if (s.weightLb != null) {
-          var w = s.weightLb, r = s.reachFt;
-          if (w >= 50000) return true;
-          if (r != null) {
-            if (r >= 140 && w >= 12000) return true;
-            if (r >= 160 && w >= 9000) return true;
-            if (r >= 180 && w >= 6000) return true;
-            if (r >= 200) return true;
-          }
-        }
-        return false;
+      function named(model, jib) {
+        return jib ? {name: model.name + ' with jib', href: model.href} : model;
       }
 
-      function ltm1300Stretched(s) {
-        if (s.heightFt != null && s.heightFt > 290) return true;
-        var boom = requiredBoomFt(s);
-        if (boom != null && boom > 280) return true;
-        if (s.weightLb != null && s.weightLb >= 80000) return true;
-        if (s.reachFt != null && s.reachFt >= 250) return true;
-        return false;
+      var MOBILE = [
+        {model: GMK3050LB, jib: false, tip: 165, rig: 1000, cls: 'mid', rows: [[30,18000],[50,11800],[70,8600],[100,4600],[120,2600]]},
+        {model: GMK3050B, jib: false, tip: 145, rig: 1000, cls: 'mid', rows: [[40,16400],[60,11800],[80,8000],[100,5000],[120,3000]]},
+        {model: GMK3050B, jib: true, tip: 175, rig: 1000, cls: 'mid', rows: [[40,9400],[60,8200],[80,6600],[100,5000],[120,3000],[140,1400]]},
+        {model: GMK3050B, jib: true, tip: 195, rig: 1000, cls: 'mid', rows: [[40,5600],[60,5400],[80,5000],[100,4400],[120,3200],[140,1800]]},
+        {model: LTM1100, jib: false, tip: 200, rig: 2000, cls: 'mid', rows: [[40,23500],[60,22000],[80,14800],[100,9400],[120,5800],[150,2300]]},
+        {model: LTM1100, jib: true, tip: 235, rig: 2000, cls: 'mid', rows: [[40,12400],[60,12300],[80,11900],[100,10300],[120,6300],[140,3400]]},
+        {model: LTM1100, jib: true, tip: 265, rig: 2000, cls: 'mid', rows: [[60,7500],[80,7200],[100,7100],[120,7100],[160,2600]]},
+        {model: LTM1250, jib: false, tip: 200, rig: 3000, cls: 'large', rows: [[40,53900],[60,46900],[80,39400],[100,33000],[120,27700],[150,21600]]},
+        {model: LTM1250, jib: true, tip: 240, rig: 3000, cls: 'large', rows: [[60,28500],[80,27100],[100,23900],[120,20700],[140,17900]]},
+        {model: LTM1250, jib: true, tip: 270, rig: 3000, cls: 'large', rows: [[60,14100],[80,13700],[100,13000],[120,12200],[240,6500]]},
+        {model: LTM1300, jib: false, tip: 255, rig: 3000, cls: 'large', rows: [[60,29200],[80,26800],[100,23600],[120,20800],[140,18400]]},
+        {model: LTM1300, jib: true, tip: 285, rig: 3000, cls: 'large', rows: [[60,15900],[80,15600],[100,14500],[120,12900],[260,3000]]},
+        {model: LTM1300, jib: true, tip: 305, rig: 3000, cls: 'large', rows: [[60,10400],[80,10400],[100,10300],[120,10000],[260,3200]]},
+        {model: LTM1300, jib: true, tip: 380, rig: 3000, cls: 'large', rows: [[100,6500],[120,6000],[220,5800]]}
+      ];
+
+      function configFits(cfg, s) {
+        if (s.weightLb == null) return false;
+        var boom = requiredCraneBoom(s);
+        if (boom == null) return false;
+        if (cfg.tip < boom + 5) return false;
+        var cap = craneRowCap(cfg.rows, s.reachFt);
+        if (cap == null) return false;
+        return cap >= (s.weightLb + cfg.rig) / 0.9;
+      }
+
+      function tipOk(cfg, s) {
+        var boom = requiredCraneBoom(s);
+        return boom != null && cfg.tip >= boom + 5;
+      }
+
+      function pickFrom(list, s) {
+        var i, next, best = null;
+        for (i = 0; i < list.length; i++) {
+          if (configFits(list[i], s)) {
+            if (!best) best = list[i];
+            else if (!next && list[i].model !== best.model) { next = list[i]; break; }
+          }
+        }
+        return {best: best, next: next};
       }
 
       function pickMobile(s) {
-        if (!gmk3050Out(s)) return {best: GMK3050B, next: LTM1100, cls: 'mid'};
-        if (!ltm1100Out(s)) return {best: LTM1100, next: LTM1250, cls: 'mid'};
-        if (!ltm1250Out(s)) return {best: LTM1250, next: LTM1300, cls: 'large'};
-        return {best: LTM1300, next: null, cls: 'large', stretched: ltm1300Stretched(s)};
+        if (s.weightLb == null || requiredCraneBoom(s) == null) {
+          return {best: GMK3050B, next: LTM1100, cls: 'mid', incomplete: true};
+        }
+        var found = pickFrom(MOBILE, s);
+        var best = found.best, next = found.next, overCap = false;
+        if (!best) {
+          overCap = true;
+          var i, cfg, cap, score, bestScore = -1, bestIdx = -1;
+          for (i = 0; i < MOBILE.length; i++) {
+            cfg = MOBILE[i];
+            if (!tipOk(cfg, s)) continue;
+            cap = craneRowCap(cfg.rows, s.reachFt);
+            score = cap == null ? -1 : cap / ((s.weightLb + cfg.rig) / 0.9);
+            if (score > bestScore) { best = cfg; bestScore = score; bestIdx = i; }
+          }
+          if (!best) { best = MOBILE[MOBILE.length - 1]; bestIdx = MOBILE.length - 1; }
+          for (i = bestIdx + 1; i < MOBILE.length; i++) {
+            if (MOBILE[i].model !== best.model && tipOk(MOBILE[i], s)) { next = MOBILE[i]; break; }
+          }
+        }
+        return {
+          best: named(best.model, best.jib),
+          next: next ? named(next.model, next.jib) : null,
+          cls: best.cls,
+          jib: !!best.jib,
+          overCap: overCap
+        };
+      }
+
+      function any3050Fits(s) {
+        var i;
+        for (i = 0; i < MOBILE.length; i++) {
+          if ((MOBILE[i].model === GMK3050LB || MOBILE[i].model === GMK3050B) && configFits(MOBILE[i], s)) return true;
+        }
+        return false;
       }
 
       function pickKnuckle(s) {
@@ -398,7 +433,7 @@ var form = document.getElementById('helperForm');
         if (s.access === 'tight' || s.access === 'overhead') return true;
         if (s.job === 'hvac' || s.job === 'facade') return true;
         if (s.access === 'street' || s.access === 'open') {
-          return !gmk3050Out(s);
+          return any3050Fits(s);
         }
         return false;
       }
@@ -502,7 +537,8 @@ var form = document.getElementById('helperForm');
           lead += ' The Cormach 150000 is also in the knuckleboom fleet.';
         }
 
-        var callConfirm = review || tight || (limitedOverhead && knuckleOut);
+        var highHook = s.heightFt != null && s.heightFt > 100;
+        var callConfirm = review || tight || (limitedOverhead && knuckleOut) || !!pick.jib || highHook || !!pick.overCap || !!pick.incomplete;
         var data = {
           title: modelTitle(callConfirm, pick.best),
           lead: lead,
