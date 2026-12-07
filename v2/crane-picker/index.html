@@ -11,7 +11,7 @@
   <link rel="canonical" href="https://positivelifting.github.io/positivelifting-homepage-mockup/v2/crane-picker/" />
   <link rel="icon" href="../../assets/web/favicon.png" type="image/png" />
   <link rel="apple-touch-icon" href="../../assets/web/favicon.png" />
-  <link rel="stylesheet" href="../styles.css?v=12" />
+  <link rel="stylesheet" href="../styles.css?v=13" />
 </head>
 <body class="inner-page helper-page">
   <header class="nav scrolled" id="nav">
@@ -48,7 +48,7 @@
       <div class="wrap">
         <p class="kicker">Crane picker</p>
         <h1>What crane do I need?</h1>
-        <p class="lede">Answer a few questions — including the weight and height if you know them — and we’ll name a starting machine from the current fleet. It is a starting point for a conversation, not a lift plan.</p>
+        <p class="lede">Answer a few questions — including the weight and height if you know them — and we’ll name a starting machine from the current fleet of knuckleboom trucks and mobile cranes. It is a starting point for a conversation, not a lift plan.</p>
       </div>
     </section>
     <section class="page-body">
@@ -106,6 +106,14 @@
         </form>
         <div class="helper-result" id="helperResult">
           <p class="helper-placeholder">Answer the questions on the left, then select “See suggestion.”</p>
+        </div>
+        <div class="picker-fleet">
+          <h2>Machines this picker chooses from</h2>
+          <p class="picker-fleet-kicker">Knuckleboom trucks</p>
+          <p class="picker-fleet-list"><a href="../fleet/fassi-2150/">Fassi 2150</a><a href="../fleet/fassi-2350/">Fassi 2350</a><a href="../fleet/cormach-150000/">Cormach 150000</a></p>
+          <p class="picker-fleet-kicker">Mobile cranes</p>
+          <p class="picker-fleet-list"><a href="../fleet/grove-gmk-3050-lb/">Grove GMK 3050 LB</a><a href="../fleet/grove-gmk-3050-b/">Grove GMK 3050 B</a><a href="../fleet/liebherr-ltm-1100-4-2/">Liebherr LTM 1100-4.2</a><a href="../fleet/liebherr-ltm-1250/">Liebherr LTM 1250</a><a href="../fleet/liebherr-ltm-1300-6-3/">Liebherr LTM 1300-6.3</a></p>
+          <p class="picker-fleet-note">The office confirms the machine against the load chart after they see the site. Figures are not listed here.</p>
         </div>
       </div>
     </section>
@@ -187,6 +195,7 @@ var form = document.getElementById('helperForm');
       var LTM1300 = {name:'Liebherr LTM 1300-6.3', href:'../fleet/liebherr-ltm-1300-6-3/'};
       var FASSI2150 = {name:'Fassi 2150', href:'../fleet/fassi-2150/'};
       var FASSI2350 = {name:'Fassi 2350', href:'../fleet/fassi-2350/'};
+      var CORMACH = {name:'Cormach 150000', href:'../fleet/cormach-150000/'};
 
       function esc(s) {
         return String(s).replace(/[&<>"']/g, function (c) {
@@ -206,13 +215,14 @@ var form = document.getElementById('helperForm');
         if (unit === 'ton') return formatNum(n) + (n === 1 ? ' ton' : ' tons');
         return formatNum(n) + ' lb';
       }
-      function modelBlock(best, next) {
+      function modelBlock(data, best, next) {
         var html = '';
         if (best) {
           html += '<div class="machine-pills best-pick"><a href="' + best.href + '">' + esc(best.name) + '</a></div>';
         }
         if (next) {
-          html += '<p class="next-up">Next size up if needed: <a href="' + next.href + '">' + esc(next.name) + '</a></p>';
+          var lbl = (data && data.nextLabel) ? data.nextLabel : 'Next size up if needed: ';
+          html += '<p class="next-up">' + lbl + '<a href="' + next.href + '">' + esc(next.name) + '</a></p>';
         }
         return html;
       }
@@ -234,7 +244,7 @@ var form = document.getElementById('helperForm');
           enteredHtml(state) +
           (data.callConfirm ? '<p class="call-confirm">Call us to confirm. The office needs to review this weight, height, distance, or setup before a machine is locked in. The office confirms against the actual load chart. A lift plan is required.</p>' : '') +
           '<p>' + data.lead + '</p>' +
-          modelBlock(data.best, data.next) +
+          modelBlock(data, data.best, data.next) +
           (data.extra || '') +
           '<p class="disclaimer">This is a starting suggestion, not a lift plan and not a promise that a particular machine will be assigned. The office confirms the machine against the actual load chart after they see the site, the load, and the permits. A lift plan is required. Any numbers used here are only a rough starting point — they are not a load chart, and they are not a published capacity. Call 347-844-7160 or request a quote.</p>' +
           '<div class="page-cta">' +
@@ -269,22 +279,38 @@ var form = document.getElementById('helperForm');
         return Math.sqrt(s.heightFt * s.heightFt + s.reachFt * s.reachFt);
       }
 
-      /* Model bands only. Not a load chart and not published capacities. */
-      function knuckleRuledOut(s) {
-        if (s.heightFt != null && s.heightFt > 100) return 'nyc';
-        var boom = requiredBoomFt(s);
-        if (boom != null && boom > 90) return 'geometry';
-        if (s.weightLb != null) {
-          var w = s.weightLb, r = s.reachFt;
-          if (w >= 30000) return 'weight';
-          if (r != null) {
-            if (r >= 85 && w >= 4000) return 'weight';
-            if (r >= 75 && w >= 7000) return 'weight';
-            if (r >= 55 && w >= 14000) return 'weight';
-            if (r >= 40 && w >= 20000) return 'weight';
-          }
+      var R2150 = [[15.6,63272],[23.3,40829],[31.3,29067],[39.7,21847],[48.1,17284],[56.4,14021],[64.7,11706],[72.5,10207],[80.4,9039]];
+      var M2150 = 81.5;
+      var R2350 = [[14.4,66138],[20.2,49923],[28.25,33598],[36.25,24394],[44.6,18375],[53,14418],[61.3,11706],[69.75,9656],[77.6,8190],[85.5,7087],[93.2,6305],[102.3,5313]];
+      var M2350 = 102.3;
+
+      function rowCap(points, radius, maxR) {
+        if (radius == null || radius > maxR) return null;
+        if (radius <= points[0][0]) return points[0][1];
+        var last = points[points.length - 1];
+        if (radius > last[0]) return radius <= maxR ? last[1] : null;
+        var i;
+        for (i = 0; i < points.length; i++) {
+          if (points[i][0] >= radius) return points[i][1];
         }
         return null;
+      }
+
+      function knuckleFits(points, maxR, s) {
+        if (s.heightFt != null && s.heightFt > 100) return false;
+        if (s.weightLb == null) return false;
+        var boom = requiredBoomFt(s);
+        if (boom == null) return false;
+        var cap = rowCap(points, boom, maxR);
+        if (cap == null) return false;
+        return s.weightLb <= 0.9 * cap;
+      }
+
+      function knuckleRuledOut(s) {
+        if (s.heightFt != null && s.heightFt > 100) return 'nyc';
+        if (s.weightLb == null || requiredBoomFt(s) == null) return null;
+        if (knuckleFits(R2150, M2150, s) || knuckleFits(R2350, M2350, s)) return null;
+        return 'geometry';
       }
 
       function gmk3050Out(s) {
@@ -349,19 +375,6 @@ var form = document.getElementById('helperForm');
         return false;
       }
 
-      function fassi2150Out(s) {
-        var boom = requiredBoomFt(s);
-        if (boom != null && boom > 85) return true;
-        if (s.weightLb != null) {
-          var w = s.weightLb, r = s.reachFt;
-          if (r != null) {
-            if (r >= 70 && w >= 7000) return true;
-            if (r >= 80 && w >= 5000) return true;
-          }
-        }
-        return false;
-      }
-
       function pickMobile(s) {
         if (!gmk3050Out(s)) return {best: GMK3050B, next: LTM1100, cls: 'mid'};
         if (!ltm1100Out(s)) return {best: LTM1100, next: LTM1250, cls: 'mid'};
@@ -370,8 +383,24 @@ var form = document.getElementById('helperForm');
       }
 
       function pickKnuckle(s) {
-        if (!fassi2150Out(s)) return {best: FASSI2150, next: FASSI2350, cls: 'knuckle'};
-        return {best: FASSI2350, next: null, cls: 'knuckle'};
+        var crane = pickMobile(s);
+        if (knuckleFits(R2150, M2150, s)) {
+          return {best: FASSI2150, next: crane.best, cls: 'knuckle', nextLabel: 'If a mobile crane is needed: '};
+        }
+        if (knuckleFits(R2350, M2350, s)) {
+          return {best: FASSI2350, next: crane.best, cls: 'knuckle', nextLabel: 'If a mobile crane is needed: '};
+        }
+        return null;
+      }
+
+      function shouldPreferKnuckle(s) {
+        if (s.job === 'vehicle' || s.job === 'sculpture' || s.job === 'waterfront') return false;
+        if (s.access === 'tight' || s.access === 'overhead') return true;
+        if (s.job === 'hvac' || s.job === 'facade') return true;
+        if (s.access === 'street' || s.access === 'open') {
+          return !gmk3050Out(s);
+        }
+        return false;
       }
 
       function modelTitle(callConfirm, best) {
@@ -390,7 +419,7 @@ var form = document.getElementById('helperForm');
         } else {
           lead = 'A mid-size all-terrain crane is the right class here. The ' + best.name + ' is the smallest machine in the current fleet that fits these numbers as a starting point.';
         }
-        if (next) {
+        if (next && cls !== 'knuckle') {
           lead += ' If the office needs more reach or a different setup, the next size is a ' + next.name + '.';
         }
         return lead;
@@ -407,22 +436,11 @@ var form = document.getElementById('helperForm');
         var open = s.access === 'street' || s.access === 'open';
         var knuckleOut = knuckleRuledOut(s);
         var limitedOverhead = s.access === 'overhead';
-        var preferKnuckle = false;
-        if (!knuckleOut) {
-          if (limitedOverhead || (tight && (s.job === 'mechanical' || s.job === 'hvac'))) preferKnuckle = true;
-          else if (tight && s.job !== 'vehicle' && s.job !== 'sculpture' && s.job !== 'waterfront') preferKnuckle = true;
-          else if (s.job === 'event' && tight) preferKnuckle = true;
-        }
-
-        var pick = preferKnuckle ? pickKnuckle(s) : pickMobile(s);
-        if (s.job === 'vehicle' || s.job === 'sculpture' || s.job === 'waterfront') {
-          pick = pickMobile(s);
-          preferKnuckle = false;
-        }
-        if (s.job === 'event' && knuckleOut) {
-          pick = pickMobile(s);
-          preferKnuckle = false;
-        }
+        var kPick = pickKnuckle(s);
+        var preferKnuckle = !!(kPick && shouldPreferKnuckle(s));
+        if (s.job === 'vehicle' || s.job === 'sculpture' || s.job === 'waterfront') preferKnuckle = false;
+        var pick = preferKnuckle ? kPick : pickMobile(s);
+        if (!pick) pick = pickMobile(s);
 
         var review = (s.weightLb != null && s.weightLb >= 22000) ||
           (s.heightFt != null && s.heightFt > 280) ||
@@ -471,19 +489,26 @@ var form = document.getElementById('helperForm');
         }
 
         var lead = leadPrefix + classLead(pick.cls, pick.best, pick.next);
+        if (tight && preferKnuckle) {
+          lead += ' On a tight sidewalk, the office has to confirm a legal setup — a starting suggestion like this assumes a full outrigger spread.';
+        }
         if (tight && !preferKnuckle) {
           lead += ' On a tight sidewalk, the office has to confirm whether there is a legal place to set a mobile crane.';
         }
         if (limitedOverhead && knuckleOut) {
           lead += ' The office has to review the setup, the load, and the permits.';
         }
+        if (preferKnuckle) {
+          lead += ' The Cormach 150000 is also in the knuckleboom fleet.';
+        }
 
-        var callConfirm = review || (tight && !preferKnuckle) || (limitedOverhead && knuckleOut);
+        var callConfirm = review || tight || (limitedOverhead && knuckleOut);
         var data = {
           title: modelTitle(callConfirm, pick.best),
           lead: lead,
           best: pick.best,
           next: pick.next,
+          nextLabel: pick.nextLabel,
           callConfirm: callConfirm
         };
         render(data, s);
